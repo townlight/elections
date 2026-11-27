@@ -9,7 +9,7 @@ from civicelections.training import answer_worker_training_question
 
 
 def test_version_is_release_version():
-    assert __version__ == "0.1.1"
+    assert __version__ == "0.2.0"
 
 
 def test_voter_guidance_is_cited_and_not_registration():

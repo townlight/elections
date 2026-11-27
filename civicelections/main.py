@@ -1,10 +1,10 @@
 """FastAPI runtime foundation for Townlight Elections."""
 import os
 
-from civiccore import __version__ as CIVICCORE_VERSION
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
+from townlight_core import __version__ as CIVICCORE_VERSION
 
 from civicelections import __version__
 from civicelections.accessibility import review_accessible_material
