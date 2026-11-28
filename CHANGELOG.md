@@ -1,6 +1,12 @@
 # Changelog
 
-## [0.1.1] - 2026-04-28
+## [0.2.0] - Townlight Windows 1.11.0.1
+
+- The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.
+- Keep official election decisions and voting operations with the responsible election authority. Registration, ballot marking, tabulation, and certification remain outside this workflow.
+- Fresh hosted Windows acceptance covered official approval, publication, the same-URL correction, and both Records versions. Elections approval after upgrading from Windows 1.10.0.1 and the subsequent profile-preserving uninstall were not fully verified. See the [Suite release](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) for the exact signed installer and evidence.
+
+## [0.1.1] - 2026-04-28 (historical)
 
 ### Added
 

@@ -1,23 +1,35 @@
-> **Parked foundation — outside the released Windows suite.** This repository contains exploratory/support code, not a completed Townlight product. It is not installed or supported by Windows 1.8.1.1. Historical examples, package names and dependency pins below describe this foundation and must not be used as current suite installation instructions. Use the [released Windows suite, current modules and acceptance limits](https://townlight.github.io/versions.html).
-
 <a id="civicelections"></a>
 
 # Townlight Elections
 
-Townlight Elections v0.1.1 ships election administration support foundations: cited voter guidance, candidate filing checklists, optional database-backed candidate/canvass workpapers, worker training Q&A, ballot-summary drafts, campaign-finance summaries, canvass checklists, accessibility review, FastAPI runtime, docs, tests, browser QA, and release gates.
+Townlight Elections 0.2.0 is included in Townlight Windows 1.11.0.1. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
 
-It is not a voter registration system, ballot marking device, tabulator, election conduct automation system, campaign finance system of record, official certification workflow, live LLM runtime, or election-system connector.
+[Signed Windows installer and acceptance](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
 
-Install:
+## Windows workflow
+
+The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.
+
+Keep official election decisions and voting operations with the responsible election authority. Townlight Elections is not a voter registration system. Registration, ballot marking, tabulation, and certification remain outside this workflow.
+
+See the [user manual](USER-MANUAL.md) for the full procedure and recovery guidance.
+
+## Verification
+
+Fresh hosted Windows acceptance covered official approval, publication, the same-URL correction, and both Records versions. Elections approval after upgrading from Windows 1.10.0.1 and the subsequent profile-preserving uninstall were not fully verified.
+
+## Historical standalone foundation
+
+Historical standalone install/API helper instructions (not current suite installation):
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m uvicorn civicelections.main:app --host 127.0.0.1 --port 8141
 ```
 
-Townlight Elections v0.1.1 is pinned to `civiccore==0.3.0`.
+Townlight Elections 0.2.0 depends on `townlight-core==1.3.0.dev2`.
 
-Set `CIVICELECTIONS_WORKPAPER_DB_URL` to persist candidate filing and canvass checklist workpapers. Without it, Townlight Elections remains deterministic and stateless.
+New host data is stored in `data/elections.sqlite3` with the existing common backup and stores versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype workpapers. Those historical standalone helpers still use the optional `CIVICELECTIONS_WORKPAPER_DB_URL` SQLAlchemy setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
 
 ## License
 
