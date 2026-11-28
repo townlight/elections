@@ -1,12 +1,24 @@
-> **Candidate foundation — outside the released Windows suite baseline 1.10.0.1.** Townlight Elections 0.2.0 is candidate/unreleased material, not part of the released Windows 1.10.0.1 acceptance baseline, and is not installed or supported by it. No installed-pass claim is made. Historical examples, package names and dependency pins below are retained as historical prototype material and must not be used as current suite installation instructions unless separately qualified. Use the [released Windows suite, current modules and acceptance limits](https://townlight.github.io/versions.html).
-
 <a id="civicelections"></a>
 
 # Townlight Elections
 
-Townlight Elections 0.2.0 is a candidate release outside the released Windows 1.10.0.1 baseline. It adds election support foundations for cited source records, clerk draft workflows, separate official approval, Comms handoff, linked-article corrections, and immutable history readback: voter guidance, candidate filing checklists, historical standalone candidate/canvass prototype helpers, worker training Q&A, ballot-summary drafts, campaign-finance summaries, canvass checklists, accessibility review, FastAPI runtime, docs, tests, browser QA, and release gates pending qualification.
+Townlight Elections 0.2.0 is included in Townlight Windows 1.11.0.1. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
 
-It is not a voter registration system, ballot marking device, tabulator, election conduct automation system, campaign finance system of record, official certification workflow, live LLM runtime, or voting/registration/ballot/certification/other election-system connector. Current workflow fields are fictional or official source/jurisdiction/election/title/text/version/private notes; administrators designate a separate active clerk or city-staff official (no self-designation), a clerk drafts, and a designated separate official approves the exact revision/hash (the author cannot approve the same revision). Missing citation/version blocks approval, and edits invalidate source approval. Staff send the exact approved title/checklist body/jurisdiction/election/official HTTPS source/version flow into Comms; Comms blocks edits to those approved public text fields until the source is revised and a separate official approves the exact revision; private notes are excluded. Published v1 persists until a separate v2 Comms review approval; the same linked article correction URL is used, v1 is archived before correction, and two immutable Records versions are separately read back.
+[Signed Windows installer and acceptance](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
+
+## Windows workflow
+
+The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.
+
+Keep official election decisions and voting operations with the responsible election authority. Registration, ballot marking, tabulation, and certification remain outside this workflow.
+
+See the [user manual](USER-MANUAL.md) for the full procedure and recovery guidance.
+
+## Verification
+
+Fresh hosted Windows acceptance covered official approval, publication, the same-URL correction, and both Records versions. Elections approval after upgrading from Windows 1.10.0.1 and the subsequent profile-preserving uninstall were not fully verified.
+
+## Historical standalone foundation
 
 Historical standalone install/API helper instructions (not current suite installation):
 

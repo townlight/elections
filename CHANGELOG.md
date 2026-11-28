@@ -1,16 +1,10 @@
 # Changelog
 
-## [Unreleased] - 0.2.0
+## [0.2.0] - Townlight Windows 1.11.0.1
 
-### Added
-
-- Candidate election workflow: current fields for fictional or official source/jurisdiction/election/title/text/version/private notes; administrator designation of a separate active clerk/city-staff official; clerk draft; separate designated official approval of exact revision/hash; citation/version gates; Comms handoff; linked-article correction with v1 archive; and immutable Records history readback.
-- New host data at `data/elections.sqlite3` with the existing common backup.
-
-### Changed
-
-- Current dependency is `townlight-core==1.3.0.dev2`; historical 0.1.1 notes below are retained.
-- Release qualification is pending; no voting, registration, ballot, certification, or other election-system connectors are included.
+- The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.
+- Keep official election decisions and voting operations with the responsible election authority. Registration, ballot marking, tabulation, and certification remain outside this workflow.
+- Fresh hosted Windows acceptance covered official approval, publication, the same-URL correction, and both Records versions. Elections approval after upgrading from Windows 1.10.0.1 and the subsequent profile-preserving uninstall were not fully verified. See the [Suite release](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) for the exact signed installer and evidence.
 
 ## [0.1.1] - 2026-04-28 (historical)
 

@@ -1,1 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Townlight Elections v0.2.0</title><style>body{margin:0;font-family:Aptos,Segoe UI,sans-serif;background:linear-gradient(135deg,#eef7fb,#fff8ea);color:#18212b}main{width:min(1080px,calc(100% - 32px));margin:auto;padding:52px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:white;border:1px solid #bdd0dd;border-radius:24px;padding:24px}h1{font:800 clamp(2.4rem,7vw,5rem)/.95 Georgia,serif}@media(max-width:800px){.grid{grid-template-columns:1fr}}</style></head><body><main><p><strong>Townlight / Townlight Elections</strong></p><h1>Election support without touching voting systems.</h1><p><strong>Candidate source for Windows 1.11.0.1:</strong> under qualification and outside the known-good 1.10.0.1 baseline. Official exact-revision approval is separate; missing citations are blocked; same-article corrections are supported; two Records versions are kept; no notes are public.</p><p>Townlight Elections v0.2.0 helps clerks prepare voter guidance, filing checklists, training answers, ballot-summary drafts, campaign-finance summaries, canvass checklists, optional persisted candidate/canvass workpapers, and accessibility reviews.</p><section class="grid"><article class="card"><h2>Candidate source</h2><p>Deterministic election administration support helpers plus optional persistence for versioned checklist drafts, approvals, and links with <code>data/elections.sqlite3</code>; <code>CIVICELECTIONS_WORKPAPER_DB_URL</code> remains only for historical helper use.</p></article><article class="card"><h2>Clerk Approval</h2><p>Election officials approve all public election information.</p></article><article class="card"><h2>Boundary</h2><p>No voter registration, ballot marking, tabulation, election conduct automation, official certification, live LLM calls, or election-system connector runtime ships in v0.2.0.</p></article></section><section class="card" style="margin-top:24px"><h2>Architecture</h2><img src="architecture-civicelections.svg" alt="Townlight Elections architecture diagram" style="width:100%;height:auto"></section><p>Dependency: <code>townlight-core==1.3.0.dev2</code>. Repo: <a href="https://github.com/townlight/elections">townlight/elections</a>.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Townlight Elections · Townlight Windows 1.11.0.1</title>
+  <style>body{margin:0;font-family:Aptos,Segoe UI,sans-serif;background:linear-gradient(135deg,#eef7fb,#fff8ea);color:#18212b}main{width:min(1080px,calc(100% - 32px));margin:auto;padding:52px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card{background:white;border:1px solid #bdd0dd;border-radius:24px;padding:24px}h1{font:800 clamp(2.4rem,7vw,5rem)/.95 Georgia,serif}@media(max-width:800px){.grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<main>
+  <h1>Townlight Elections</h1>
+  <p>Townlight Elections 0.2.0 is included in Townlight Windows 1.11.0.1. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.</p>
+  <p><a href="https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1">Signed Windows installer and acceptance</a> · <a href="https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md">Townlight staff integration guide</a> · <a href="https://townlight.github.io/versions.html">Versions and modules</a></p>
+  <section class="grid">
+    <article class="card"><h2>Staff workflow</h2><p>The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.</p></article><article class="card"><h2>Data boundaries</h2><p>Keep official election decisions and voting operations with the responsible election authority. Registration, ballot marking, tabulation, and certification remain outside this workflow.</p></article><article class="card"><h2>Installed verification</h2><p>Fresh hosted Windows acceptance covered official approval, publication, the same-URL correction, and both Records versions. Elections approval after upgrading from Windows 1.10.0.1 and the subsequent profile-preserving uninstall were not fully verified.</p></article>
+  </section>
+  <section class="card" style="margin-top:24px">
+    <h2>Architecture</h2>
+    <img src="architecture-civicelections.svg" alt="Townlight Elections architecture diagram" style="width:100%;height:auto">
+  </section>
+  <p>Repository and user manual at <a href="https://github.com/townlight/elections">townlight/elections</a>.</p>
+</main>
+</body>
+</html>
