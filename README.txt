@@ -15,7 +15,7 @@ Windows workflow
 
 The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.
 
-Keep official election decisions and voting operations with the responsible election authority. Registration, ballot marking, tabulation, and certification remain outside this workflow.
+Keep official election decisions and voting operations with the responsible election authority. Townlight Elections is not a voter registration system. Registration, ballot marking, tabulation, and certification remain outside this workflow.
 
 See the user manual (USER-MANUAL.md) for the full procedure and recovery guidance.
 
