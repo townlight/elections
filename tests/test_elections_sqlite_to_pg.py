@@ -2,17 +2,18 @@
 
 Builds a SQLite store with two items, three revisions, one approval and one
 link, migrates it, and compares each revision's number, content and SHA-256
-with the PostgreSQL copy.  Needs ``TOWNLIGHT_ELECTIONS_TEST_PG_URL``; skips
-otherwise.
+with the PostgreSQL copy.  ``_pg.py`` supplies a disposable migrated database,
+or skips when none is available.
 """
 
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
+from _pg import TABLES as _TABLES
+from _pg import pg_database_url  # noqa: F401  (pytest fixture, requested by name)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -22,26 +23,7 @@ from civicelections.publication import (
     ElectionPublicationRepository,
     NotFound,
 )
-from civicelections.publication_pg import (
-    ElectionPublicationPgRepository,
-    ensure_elections_schema,
-)
-
-PG_URL = os.environ.get("TOWNLIGHT_ELECTIONS_TEST_PG_URL")
-
-pytestmark = pytest.mark.skipif(
-    not PG_URL,
-    reason="TOWNLIGHT_ELECTIONS_TEST_PG_URL is not set; PostgreSQL tests need a disposable "
-    "database migrated with upgrade_to_head()",
-)
-
-_TABLES = (
-    "townlight_core_source_links",
-    "elections_source_link_receipts",
-    "townlight_core_source_approvals",
-    "townlight_core_source_revisions",
-    "townlight_core_source_items",
-)
+from civicelections.publication_pg import ElectionPublicationPgRepository
 
 SECRET = "ELECTION-PRIVATE-NOTE-DO-NOT-EXPORT"
 DESIGNATED = frozenset({"official-1", "official-2"})
@@ -50,29 +32,9 @@ CLERK = ElectionPrincipal("clerk-1", "Clerk One", frozenset({"elections-clerk"})
 OFFICIAL_1 = ElectionPrincipal("official-1", "Official One", frozenset({"elections-official"}))
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _schema():
-    if not PG_URL:
-        return
-    engine = sa.create_engine(PG_URL)
-    try:
-        with engine.connect() as connection:
-            present = connection.execute(
-                sa.text("SELECT to_regclass('townlight_core_source_revisions')")
-            ).scalar()
-        if present is None:
-            from townlight_core.migrations.runner import upgrade_to_head
-
-            os.environ["DATABASE_URL"] = PG_URL
-            upgrade_to_head()
-        ensure_elections_schema(engine)
-    finally:
-        engine.dispose()
-
-
 @pytest.fixture()
-def engine():
-    created = sa.create_engine(PG_URL)
+def engine(request):
+    created = sa.create_engine(request.getfixturevalue("pg_database_url"))
     with created.begin() as connection:
         connection.execute(sa.text(f"TRUNCATE {', '.join(_TABLES)}"))
     try:
