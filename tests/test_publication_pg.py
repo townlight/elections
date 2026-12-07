@@ -41,6 +41,8 @@ SECRET = "ELECTION-PRIVATE-NOTE-DO-NOT-EXPORT"
 DESIGNATED = frozenset({"official-1", "official-2"})
 
 _TABLES = (
+    "townlight_core_handoff_receipts",
+    "townlight_core_handoffs",
     "townlight_core_source_links",
     "elections_source_link_receipts",
     "townlight_core_source_approvals",
@@ -264,3 +266,115 @@ def test_idempotent_receipt_links_and_restart_retain_versions(repo):
     assert stored["sha256"] == item["sha256"]
     assert stored["links"][0]["records_receipt"] == receipt
     assert reopened.public_snapshot(CLERK, item["id"])["links"][0]["article_id"] == "article-1"
+
+
+def _counts(engine):
+    with engine.connect() as connection:
+        return {
+            "handoffs": connection.execute(
+                sa.text("SELECT count(*) FROM townlight_core_handoffs")
+            ).scalar(),
+            "receipts": connection.execute(
+                sa.text("SELECT count(*) FROM townlight_core_handoff_receipts")
+            ).scalar(),
+            "links": connection.execute(
+                sa.text("SELECT count(*) FROM townlight_core_source_links")
+            ).scalar(),
+        }
+
+
+def test_link_writes_one_handoff_and_one_receipt(repo):
+    item = create_item(repo)
+    approved = approve_current(repo, item)
+    receipt = {"receipt_id": "receipt-1", "archive_sha256": "b" * 64}
+
+    repo.link_receipts(CLERK, item["id"], 1, "article-1", 7, receipt)
+
+    assert _counts(repo.engine) == {"handoffs": 1, "receipts": 1, "links": 1}
+    with repo.engine.connect() as connection:
+        handoff = (
+            connection.execute(
+                sa.text(
+                    "SELECT source_id, source_revision, approval_ref, correlation_id, "
+                    "idempotency_key, payload_json, status FROM townlight_core_handoffs"
+                )
+            )
+            .mappings()
+            .one()
+        )
+        delivered = (
+            connection.execute(
+                sa.text("SELECT receipt_json FROM townlight_core_handoff_receipts")
+            )
+            .mappings()
+            .one()
+        )
+    assert handoff["source_id"] == item["id"]
+    assert handoff["source_revision"] == 1
+    assert handoff["approval_ref"] == f"official-1:{approved['sha256']}"
+    assert handoff["correlation_id"] == f"elections:{item['id']}:1"
+    assert handoff["idempotency_key"] == f"{item['id']}:1:article-1:7"
+    assert handoff["payload_json"] == {
+        "identifier": item["id"],
+        "source_revision": 1,
+        "sha256": item["sha256"],
+        "article_id": "article-1",
+        "article_revision": 7,
+    }
+    assert handoff["status"] == "delivered"
+    assert delivered["receipt_json"] == {
+        "article_id": "article-1",
+        "article_revision": 7,
+        "records_receipt": receipt,
+    }
+
+
+def test_exact_retry_returns_first_receipt_and_links_nothing(repo):
+    item = create_item(repo)
+    approve_current(repo, item)
+    receipt = {"receipt_id": "receipt-1", "archive_sha256": "b" * 64}
+
+    first = repo.link_receipts(CLERK, item["id"], 1, "article-1", 7, receipt)
+    before = _counts(repo.engine)
+    again = repo.link_receipts(CLERK, item["id"], 1, "article-1", 7, receipt)
+
+    assert again == first
+    assert _counts(repo.engine) == before == {
+        "handoffs": 1,
+        "receipts": 1,
+        "links": 1,
+    }
+    with repo.engine.connect() as connection:
+        stored = connection.execute(
+            sa.text("SELECT receipt_json FROM townlight_core_handoff_receipts")
+        ).scalar_one()
+    assert stored == {
+        "article_id": "article-1",
+        "article_revision": 7,
+        "records_receipt": receipt,
+    }
+
+
+def test_different_article_revision_makes_a_new_handoff(repo):
+    item = create_item(repo)
+    repo.link_receipts(CLERK, item["id"], 1, "article-1", 7)
+
+    edited = repo.edit(CLERK, item["id"], 1, title="Fictional New Title")
+    repo.link_receipts(CLERK, edited["id"], 2, "article-1", 8)
+
+    assert _counts(repo.engine) == {"handoffs": 2, "receipts": 2, "links": 2}
+    with repo.engine.connect() as connection:
+        keys = (
+            connection.execute(
+                sa.text(
+                    "SELECT idempotency_key FROM townlight_core_handoffs "
+                    "ORDER BY created_at"
+                )
+            )
+            .scalars()
+            .all()
+        )
+    assert keys == [
+        f"{item['id']}:1:article-1:7",
+        f"{item['id']}:2:article-1:8",
+    ]
