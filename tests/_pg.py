@@ -1,9 +1,9 @@
 """One disposable, migrated PostgreSQL database for the publication tests.
 
 The database comes from ``TOWNLIGHT_ELECTIONS_TEST_PG_URL`` when that variable
-is set.  Otherwise it comes from a testcontainers ``postgres:16`` container when
-Docker and testcontainers are available (the CI runners).  Otherwise the tests
-skip with one clear reason.
+is set.  Otherwise it comes from a testcontainers ``pgvector/pgvector:pg16``
+container when Docker and testcontainers are available (the CI runners).
+Otherwise the tests skip with one clear reason.
 """
 
 import os
@@ -32,7 +32,7 @@ def _start_container():
     except ImportError as exc:
         return None, f"testcontainers[postgres] is not installed ({exc})"
     try:
-        container = PostgresContainer("postgres:16")
+        container = PostgresContainer("pgvector/pgvector:pg16")
         container.start()
     # Docker missing, daemon down, or image pull failed all mean "skip here".
     except Exception as exc:  # noqa: BLE001
