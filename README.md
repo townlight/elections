@@ -27,7 +27,7 @@ python -m pip install -e ".[dev]"
 python -m uvicorn civicelections.main:app --host 127.0.0.1 --port 8141
 ```
 
-Townlight Elections 0.2.0 depends on `townlight-core==1.3.0.dev2`.
+Townlight Elections 0.2.0 depends on `townlight-core==1.3.0.dev3`.
 
 New host data is stored in `data/elections.sqlite3` with the existing common backup and stores versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype workpapers. Those historical standalone helpers still use the optional `CIVICELECTIONS_WORKPAPER_DB_URL` SQLAlchemy setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
 
