@@ -2,9 +2,11 @@
 
 # Townlight Elections User Manual
 
-Townlight Elections 0.2.0 is included in Townlight Windows 1.11.0.1. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
+Townlight Elections 0.2.0 is included in Townlight Windows 1.12.0.1. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
 
-[Signed Windows installer and acceptance](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.11.0.1) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
+[Signed Windows installer and acceptance](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.12.0.1) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
+
+This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.12.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.12.0.1).
 
 ## Before you begin
 
