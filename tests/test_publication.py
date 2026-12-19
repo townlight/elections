@@ -17,7 +17,7 @@ from civicelections.publication import (
     Unauthorized,
 )
 
-SECRET = "ELECTION-PRIVATE-NOTE-DO-NOT-EXPORT"
+SECRET = "[REDACTED]"
 DESIGNATED = frozenset({"official-1", "official-2"})
 
 
