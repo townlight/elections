@@ -24,16 +24,11 @@ Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh
 
 ## Historical standalone foundation
 
-Historical standalone install/API helper instructions (not current suite installation):
-
-```bash
-python -m pip install -e ".[dev]"
-python -m uvicorn civicelections.main:app --host 127.0.0.1 --port 8141
-```
+Historical standalone helper instructions are kept in the repository for maintainers and are not the current suite installation.
 
 Townlight Elections 0.2.0 depends on `townlight-core==1.3.0.dev4`.
 
-New host data is stored in `data/elections.sqlite3` with the existing common backup and stores versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype notes. Those historical standalone helpers still use the optional `CIVICELECTIONS_WORKPAPER_DB_URL` SQLAlchemy setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
+New host data is stored in the shared PostgreSQL database when it is available; it is available in the Townlight for Windows 1.13.0.1 installation. On first start, existing data in `data/elections.sqlite3` is copied once into PostgreSQL; the SQLite file stays unchanged. The store holds versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype workpaper (a staff working document that is never published) records. Those historical standalone helpers still use the optional workpaper database setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
 
 ## License
 
