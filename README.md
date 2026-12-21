@@ -16,7 +16,9 @@ Keep official election decisions and voting operations with the responsible elec
 
 See the [user manual](USER-MANUAL.md) for the full procedure and recovery guidance.
 
-## Verification
+## Windows 1.13.0.1 current release
+
+Townlight for Windows 1.13.0.1 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/ACCEPTANCE-Windows-1.13.0.1.md).
 
 Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
@@ -31,7 +33,7 @@ python -m uvicorn civicelections.main:app --host 127.0.0.1 --port 8141
 
 Townlight Elections 0.2.0 depends on `townlight-core==1.3.0.dev4`.
 
-New host data is stored in `data/elections.sqlite3` with the existing common backup and stores versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype workpapers. Those historical standalone helpers still use the optional `CIVICELECTIONS_WORKPAPER_DB_URL` SQLAlchemy setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
+New host data is stored in `data/elections.sqlite3` with the existing common backup and stores versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype notes. Those historical standalone helpers still use the optional `CIVICELECTIONS_WORKPAPER_DB_URL` SQLAlchemy setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
 
 ## License
 
