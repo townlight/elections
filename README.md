@@ -2,11 +2,11 @@
 
 # Townlight Elections
 
-Townlight Elections 0.2.0 is included in Townlight for Windows 1.13.0.1. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
+Townlight Elections 0.2.0 is included in Townlight for Windows 1.13.0.2. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
 
-[Signed Windows beta 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) · [Download signed MSI](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/Townlight-Windows-x64-1.13.0.1.msi) · [Checksums](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/SHA256SUMS-Windows-1.13.0.1.txt) · [Acceptance](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/ACCEPTANCE-Windows-1.13.0.1.md) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
+[Signed Windows beta 1.13.0.2](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2) · [Download signed MSI](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.2/Townlight-Windows-x64-1.13.0.2.msi) · [Checksums](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.2/SHA256SUMS-Windows-1.13.0.2.txt) · [Acceptance](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.2/ACCEPTANCE-Windows-1.13.0.2.md) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
 
-This module is released as part of the Townlight Windows suite. For the current release, see [Townlight for Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1).
+This module is released as part of the Townlight Windows suite. For the current release, see [Townlight for Windows 1.13.0.2](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2).
 
 ## Windows workflow
 
@@ -16,11 +16,11 @@ Keep official election decisions and voting operations with the responsible elec
 
 See the [user manual](USER-MANUAL.md) for the full procedure and recovery guidance.
 
-## Windows 1.13.0.1 current release
+## Windows 1.13.0.2 current release
 
-Townlight for Windows 1.13.0.1 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/ACCEPTANCE-Windows-1.13.0.1.md).
+Townlight for Windows 1.13.0.2 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.2/ACCEPTANCE-Windows-1.13.0.2.md).
 
-Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+Townlight for Windows 1.13.0.2 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1, 1.12.0.1 and 1.13.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
 ## Historical standalone foundation
 
@@ -28,7 +28,7 @@ Historical standalone helper instructions are kept in the repository for maintai
 
 Townlight Elections 0.2.0 depends on `townlight-core==1.3.0.dev4`.
 
-New host data is stored in the shared PostgreSQL database when it is available; it is available in the Townlight for Windows 1.13.0.1 installation. On first start, existing data in `data/elections.sqlite3` is copied once into PostgreSQL; the SQLite file stays unchanged. The store holds versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype workpaper (a staff working document that is never published) records. Those historical standalone helpers still use the optional workpaper database setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
+New host data is stored in the shared PostgreSQL database when it is available; it is available in the Townlight for Windows 1.13.0.2 installation. On first start, existing data in `data/elections.sqlite3` is copied once into PostgreSQL; the SQLite file stays unchanged. The store holds versioned checklist/publication drafts, approvals, and verified article/archive links; it does not store the old candidate filing or canvass prototype workpaper (a staff working document that is never published) records. Those historical standalone helpers still use the optional workpaper database setting; leaving it unset makes only those old helpers stateless and never affects new Windows drafts. No voting, registration, ballot, certification, or other election-system connectors are included.
 
 ## Developer setup (not needed for the Windows installer)
 
