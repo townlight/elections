@@ -2,6 +2,8 @@
 
 # Townlight Elections
 
+Townlight Elections, in the Townlight for Windows public beta, gives town staff election checklists and guidance with cited official sources and separate approval, and it is not a voting system. [A Fork Commons project](https://forkcommons.org/townlight.html#shipping-now).
+
 Townlight Elections 0.2.0 is included in Townlight for Windows 1.13.0.3. Separate official approval, an official citation, and an archive for each published revision provide a trace from draft to correction.
 
 [Signed Windows beta 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) · [Download signed MSI](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/Townlight-Windows-x64-1.13.0.3.msi) · [Checksums](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/SHA256SUMS-Windows-1.13.0.3.txt) · [Acceptance](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md) · [Townlight staff integration guide](https://github.com/townlight/townlight/blob/main/docs/windows-utilities-library-elections.md) · [Versions and modules](https://townlight.github.io/versions.html)
