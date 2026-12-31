@@ -1,7 +1,7 @@
 """FastAPI runtime foundation for Townlight Elections."""
 import os
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from townlight_core import __version__ as CIVICCORE_VERSION
@@ -70,7 +70,8 @@ def voter_guidance(request: QuestionRequest) -> dict[str, object]:
     return answer_voter_question(request.question, SOURCES).__dict__
 
 @app.post("/api/v1/civicelections/candidate-filing")
-def candidate_filing(request: CandidateRequest) -> dict[str, object]:
+def candidate_filing(request: CandidateRequest, http_request: Request) -> dict[str, object]:
+    _require_workpaper_staff_key(http_request)
     if _workpaper_database_url() is not None:
         stored = _get_workpaper_repository().create_candidate_filing(
             office=request.office,
@@ -82,7 +83,8 @@ def candidate_filing(request: CandidateRequest) -> dict[str, object]:
     return payload
 
 @app.get("/api/v1/civicelections/candidate-filing/{filing_id}")
-def get_candidate_filing(filing_id: str) -> dict[str, object]:
+def get_candidate_filing(filing_id: str, http_request: Request) -> dict[str, object]:
+    _require_workpaper_staff_key(http_request)
     if _workpaper_database_url() is None:
         raise HTTPException(status_code=503, detail={"message":"Townlight Elections workpaper persistence is not configured.","fix":"Set CIVICELECTIONS_WORKPAPER_DB_URL to retrieve persisted candidate filing checklists."})
     stored = _get_workpaper_repository().get_candidate_filing(filing_id)
@@ -103,7 +105,8 @@ def campaign_finance(request: FinanceRequest) -> dict[str, object]:
     return summarize_campaign_finance(request.filer, request.filings).__dict__
 
 @app.post("/api/v1/civicelections/canvass-checklist")
-def canvass(request: CanvassRequest) -> dict[str, object]:
+def canvass(request: CanvassRequest, http_request: Request) -> dict[str, object]:
+    _require_workpaper_staff_key(http_request)
     if _workpaper_database_url() is not None:
         stored = _get_workpaper_repository().create_canvass_checklist(
             election_name=request.election_name,
@@ -115,7 +118,8 @@ def canvass(request: CanvassRequest) -> dict[str, object]:
     return payload
 
 @app.get("/api/v1/civicelections/canvass-checklist/{canvass_id}")
-def get_canvass(canvass_id: str) -> dict[str, object]:
+def get_canvass(canvass_id: str, http_request: Request) -> dict[str, object]:
+    _require_workpaper_staff_key(http_request)
     if _workpaper_database_url() is None:
         raise HTTPException(status_code=503, detail={"message":"Townlight Elections workpaper persistence is not configured.","fix":"Set CIVICELECTIONS_WORKPAPER_DB_URL to retrieve persisted canvass checklists."})
     stored = _get_workpaper_repository().get_canvass_checklist(canvass_id)
@@ -135,6 +139,15 @@ def favicon() -> Response:
 
 def _workpaper_database_url() -> str | None:
     return os.environ.get("CIVICELECTIONS_WORKPAPER_DB_URL")
+
+def _require_workpaper_staff_key(http_request: Request) -> None:
+    """Require the operator staff key on workpaper routes when a database is configured."""
+    if _workpaper_database_url() is None:
+        return
+    _require_staff_key(
+        role=http_request.headers.get("X-CivicElections-Role"),
+        staff_key=http_request.headers.get("X-CivicElections-Staff-Key"),
+    )
 
 def _get_workpaper_repository() -> ElectionWorkpaperRepository:
     global _workpaper_db_url, _workpaper_repository

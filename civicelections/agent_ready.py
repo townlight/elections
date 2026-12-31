@@ -86,7 +86,9 @@ _LLMS_STATUS_SECTION = (
     "`GET /api/v1/civicelections/candidate-filing/{filing_id}`, "
     "`POST /api/v1/civicelections/canvass-checklist` [persists a workpaper when "
     "`CIVICELECTIONS_WORKPAPER_DB_URL` is configured], "
-    "`GET /api/v1/civicelections/canvass-checklist/{canvass_id}`) keep working.\n"
+    "`GET /api/v1/civicelections/canvass-checklist/{canvass_id}`) keep working; when "
+    "`CIVICELECTIONS_WORKPAPER_DB_URL` is configured, those four routes require the operator "
+    "staff key.\n"
     "- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, "
     "`/api/v1/public/openapi.json`) and the public routes (`/`, `/civicelections`, and the "
     "public elections helper POST routes).\n"
@@ -224,7 +226,7 @@ def _make_llms_wrapper(original: Any) -> Any:
         text = text.replace(
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.",
             "- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.\n"
-            "- Persisted candidate filing and canvass checklist workpaper routes (`POST /api/v1/civicelections/candidate-filing`, `GET /api/v1/civicelections/candidate-filing/{filing_id}`, `POST /api/v1/civicelections/canvass-checklist`, `GET /api/v1/civicelections/canvass-checklist/{canvass_id}`): agent tokens are blocked on all four. None of the four workpaper routes check for a login.\n"
+            "- Persisted candidate filing and canvass checklist workpaper routes (`POST /api/v1/civicelections/candidate-filing`, `GET /api/v1/civicelections/candidate-filing/{filing_id}`, `POST /api/v1/civicelections/canvass-checklist`, `GET /api/v1/civicelections/canvass-checklist/{canvass_id}`): agent tokens are blocked on all four. When `CIVICELECTIONS_WORKPAPER_DB_URL` is configured, all four workpaper routes require the operator staff key (`X-CivicElections-Staff-Key` matching `CIVICELECTIONS_STAFF_API_KEY` plus `X-CivicElections-Role: staff`).\n"
             "- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens.",
         )
         for route in _PUBLIC_POST_ROUTES:

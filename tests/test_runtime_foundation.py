@@ -17,14 +17,14 @@ def test_root_reports_honest_current_state():
 
 
 def test_health_reports_civiccore_pin():
-    assert client.get("/health").json() == {"status":"ok","service":"civicelections","version":"0.2.0","civiccore_version":"1.3.0.dev5"}
+    assert client.get("/health").json() == {"status":"ok","service":"civicelections","version":"0.2.0","civiccore_version":"1.3.0.dev6"}
 
 
 def test_public_ui_contains_version_boundaries_and_dependency():
     text = client.get("/civicelections").text
     assert "Townlight Elections v0.2.0" in text
     assert "No voter registration" in text
-    assert "townlight-core==1.3.0.dev5" in text
+    assert "townlight-core==1.3.0.dev6" in text
 
 
 def test_api_endpoints_return_deterministic_payloads():

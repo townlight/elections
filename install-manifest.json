@@ -43,7 +43,7 @@
     "audit_endpoint": "/api/v1/agent/audit"
   },
   "human_only_gates": [
-    "Persisted candidate filing and canvass checklist workpaper routes (POST /api/v1/civicelections/candidate-filing, GET /api/v1/civicelections/candidate-filing/{filing_id}, POST /api/v1/civicelections/canvass-checklist, GET /api/v1/civicelections/canvass-checklist/{canvass_id}): agent tokens are blocked on all four; none of the four workpaper routes check for a login",
+    "Persisted candidate filing and canvass checklist workpaper routes (POST /api/v1/civicelections/candidate-filing, GET /api/v1/civicelections/candidate-filing/{filing_id}, POST /api/v1/civicelections/canvass-checklist, GET /api/v1/civicelections/canvass-checklist/{canvass_id}): agent tokens are blocked on all four; when CIVICELECTIONS_WORKPAPER_DB_URL is configured, all four workpaper routes require the X-CivicElections-Staff-Key staff key matching CIVICELECTIONS_STAFF_API_KEY plus X-CivicElections-Role: staff",
     "Agent Access policy, token, and audit administration (/api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit); requires the X-CivicElections-Staff-Key staff key (CIVICELECTIONS_STAFF_API_KEY) with X-CivicElections-Role: staff",
     "API docs (/openapi.json, /docs, /redoc, /favicon.ico, /docs/oauth2-redirect); agent tokens blocked"
   ]

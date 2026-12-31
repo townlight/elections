@@ -136,7 +136,9 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Persisted candidate filing and canvass checklist workpaper routes" in llms.text
     assert "API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens." in llms.text
     assert "agent tokens are blocked on all four" in llms.text
-    assert "None of the four workpaper routes check for a login" in llms.text
+    assert "check for a login" not in llms.text
+    assert "When `CIVICELECTIONS_WORKPAPER_DB_URL` is configured, all four workpaper routes require the operator staff key" in llms.text
+    assert "when `CIVICELECTIONS_WORKPAPER_DB_URL` is configured, those four routes require the operator staff key" in llms.text
     assert "- `/api/v1/civicelections/candidate-filing`\n" not in llms.text
     assert "- `/api/v1/civicelections/canvass-checklist`\n" not in llms.text
 
@@ -179,8 +181,9 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Policy changes and token administration" in static_llms
     assert "## Operator Control Surface Status" in static_llms
     assert "civiccore_version" in static_api
-    assert "1.3.0.dev5" in static_api
+    assert "1.3.0.dev6" in static_api
     assert "CIVICELECTIONS_STAFF_API_KEY" in static_api
+    assert "check for a login" not in static_llms
     assert "civicelections.json" in static_api
 
     manifest = json.loads((REPO_ROOT / "install-manifest.json").read_text(encoding="utf-8"))
@@ -501,6 +504,31 @@ def test_workpaper_persistence_is_human_only_with_database_configured(
         finally:
             repository.engine.dispose()
 
+        # Without the staff key, the workpaper routes return 403 and write no rows.
+        unauthenticated_client = _client("198.51.100.28")
+        no_key_filing = unauthenticated_client.post(
+            "/api/v1/civicelections/candidate-filing",
+            json=CANDIDATE_FILING_PAYLOAD,
+        )
+        assert no_key_filing.status_code == 403, no_key_filing.text
+        no_key_canvass = unauthenticated_client.post(
+            "/api/v1/civicelections/canvass-checklist",
+            json=CANVASS_PAYLOAD,
+        )
+        assert no_key_canvass.status_code == 403, no_key_canvass.text
+        no_key_get = unauthenticated_client.get(
+            "/api/v1/civicelections/candidate-filing/f-001"
+        )
+        assert no_key_get.status_code == 403, no_key_get.text
+        repository = ElectionWorkpaperRepository(db_url=db_url)
+        try:
+            with repository.engine.begin() as connection:
+                assert connection.execute(
+                    sa.select(sa.func.count()).select_from(candidate_filing_records)
+                ).scalar_one() == 0
+        finally:
+            repository.engine.dispose()
+
         # A human POST writes a row and the filing can be retrieved.
         saved = operator_client.post(
             "/api/v1/civicelections/candidate-filing",
@@ -512,6 +540,7 @@ def test_workpaper_persistence_is_human_only_with_database_configured(
         assert filing_id
         fetched = operator_client.get(
             f"/api/v1/civicelections/candidate-filing/{filing_id}",
+            headers=STAFF_HEADERS,
         )
         assert fetched.status_code == 200
         assert fetched.json()["office"] == "Mayor"
@@ -721,3 +750,171 @@ def test_trusted_proxy_isolates_resident_public_rate_limit_buckets() -> None:
     )
     assert second.status_code == 429
     assert second.json()["error"]["code"] == "public_rate_limited"
+
+
+class _UvicornRootPath:
+    """Simulate uvicorn setting scope['path'] = root_path + request path."""
+
+    def __init__(self, target_app: Any, root_path: str) -> None:
+        self.app = target_app
+        self.root_path = root_path
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http":
+            scope = dict(scope)
+            scope["root_path"] = self.root_path
+            scope["path"] = self.root_path + scope["path"]
+        await self.app(scope, receive, send)
+
+
+def test_trailing_newline_path_cannot_bypass_public_policy_or_rate_limit() -> None:
+    operator_client = _operator_client()
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    client = _client("198.51.100.41")
+    for path in (
+        "/civicelections%0A",
+        "/llms.txt%0A",
+        "/api/v1/public/openapi.json%0A",
+    ):
+        response = client.get(path)
+        assert response.status_code == 403, path
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+    for path, payload in PUBLIC_POST_ROUTES.items():
+        response = client.post(path + "%0A", json=payload)
+        assert response.status_code == 403, path
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+
+    limited_client = _client("198.51.100.42")
+    first = limited_client.post(
+        "/api/v1/civicelections/voter-guidance%0A",
+        json=PUBLIC_POST_ROUTES["/api/v1/civicelections/voter-guidance"],
+    )
+    assert first.status_code != 429, first.text
+    for _ in range(2):
+        limited = limited_client.post(
+            "/api/v1/civicelections/voter-guidance%0A",
+            json=PUBLIC_POST_ROUTES["/api/v1/civicelections/voter-guidance"],
+        )
+        assert limited.status_code == 429, limited.text
+        assert limited.json()["error"]["code"] == "public_rate_limited"
+
+    other = _client("198.51.100.43")
+    first_page = other.get("/civicelections%0A")
+    assert first_page.status_code in {200, 404}, first_page.text
+    second_page = other.get("/civicelections%0A")
+    assert second_page.status_code == 429
+    assert second_page.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() -> None:
+    operator_client = _operator_client()
+    minted = operator_client.post(
+        "/api/v1/agent/tokens",
+        headers=STAFF_HEADERS,
+        json={"name": "trailing-slash-root-agent", "scopes": ["read"]},
+    )
+    assert minted.status_code == 201, minted.text
+    token = minted.json()["bearer_token"]
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"delegated_agents_enabled": True, "public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    prefixed = TestClient(app, client=("198.51.100.31", 50000), root_path="/elections/")
+    for path in (
+        "/elections//civicelections",
+        "/elections//llms.txt",
+        "/elections//api/v1/public/openapi.json",
+    ):
+        response = prefixed.get(path)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+    for path, payload in PUBLIC_POST_ROUTES.items():
+        response = prefixed.post("/elections/" + path, json=payload)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    mcp = prefixed.post(
+        "/elections//api/v1/agent/mcp",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+    )
+    assert mcp.status_code == 200, mcp.text
+    assert {tool["name"] for tool in mcp.json()["result"]["tools"]} == {"elections_health"}
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+    limited = TestClient(app, client=("198.51.100.32", 50000), root_path="/elections/")
+    first = limited.post(
+        "/elections//api/v1/civicelections/voter-guidance",
+        json=PUBLIC_POST_ROUTES["/api/v1/civicelections/voter-guidance"],
+    )
+    assert first.status_code != 429, first.text
+    for _ in range(2):
+        blocked = limited.post(
+            "/elections//api/v1/civicelections/voter-guidance",
+            json=PUBLIC_POST_ROUTES["/api/v1/civicelections/voter-guidance"],
+        )
+        assert blocked.status_code == 429, blocked.text
+        assert blocked.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_odd_root_path_values_enforce_public_policy_and_rate_limit() -> None:
+    operator_client = _operator_client()
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    for index, root_path in enumerate(("elections", "elections/", "//elections")):
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{60 + index}", 50000))
+        for path in ("/", "/civicelections", "/llms.txt", "/api/v1/public/openapi.json"):
+            response = client.get(path)
+            assert response.status_code == 403, (root_path, path, response.text)
+            assert response.json()["error"]["code"] == "public_agents_disabled"
+        post_response = client.post(
+            "/api/v1/civicelections/voter-guidance",
+            json=PUBLIC_POST_ROUTES["/api/v1/civicelections/voter-guidance"],
+        )
+        assert post_response.status_code == 403, (root_path, post_response.text)
+        assert post_response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    for index, root_path in enumerate(("elections", "elections/", "//elections")):
+        app.state.public_rate_limiter.reset()
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{70 + index}", 50000))
+        first = client.get("/civicelections")
+        assert first.status_code == 200, (root_path, first.text)
+        second = client.get("/civicelections")
+        assert second.status_code == 429, (root_path, second.text)
+        assert second.json()["error"]["code"] == "public_rate_limited"
