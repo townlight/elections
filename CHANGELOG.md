@@ -2,6 +2,21 @@
 
 License note: versions already released keep the license they shipped with (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for documents.
 
+## [Unreleased]
+
+### Added
+
+- ForkCommons Agent-Ready Standard v1.0 rollout for unreleased `main` (Townlight Core 1.3.0.dev5): runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and shared per-client public rate limit, scoped delegated Bearer tokens, `POST /api/v1/agent/mcp` (tool `elections_health`), and a bounded persisted agent audit log.
+- Level 1 `install-manifest.json` for the signed Windows `townlight-windows-v1.13.0.3` release (ships Townlight Elections 0.2.0 with Townlight Core 1.3.0.dev4).
+- `docs/AGENT-API.md` and `docs/llms.txt` agent discovery guides.
+- Human-only gates block delegated agent Bearer tokens on the persisted candidate filing and canvass checklist workpaper routes, Agent Access controls, and API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`). The four workpaper routes do not check for a login; Agent Access controls require the `X-CivicElections-Staff-Key` staff key (`CIVICELECTIONS_STAFF_API_KEY`) with `X-CivicElections-Role: staff`.
+- SHA-pinned `agent-manifest` CI job validating the manifest, Draft 2020-12 schema, and `tests/test_agent_ready.py`.
+
+### Changed
+
+- `pyproject.toml` pins `townlight-core==1.3.0.dev5` on unreleased `main`; Windows 1.13.0.3 continues to ship Townlight Core 1.3.0.dev4.
+- `README.md`, `README.txt`, `USER-MANUAL.md`, `USER-MANUAL.txt`, `docs/index.html`, and `AGENTS.md` document the Agent-Ready Standard v1.0 surface.
+
 ## [0.2.0] - Townlight Windows 1.11.0.1
 
 - The administrator designates another eligible staff member. The clerk drafts the checklist and the official HTTPS source and version. A distinct official approves the exact revision. Communications publishes the exact approved text. Archive v1. Obtain fresh source and Communications approvals for the v2 correction at the same URL. Read both Records versions.

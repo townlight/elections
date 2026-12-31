@@ -1,0 +1,39 @@
+# Townlight Elections
+
+> Election administration support: voter guidance, candidate filing checklists, worker training Q&A, ballot-summary drafts, campaign-finance summaries, canvass checklists, and accessibility review for Townlight.
+
+Version: 0.2.0
+Standard: ForkCommons Agent-Ready Standard v1.0
+- Public agent read access (ai-input): on
+- AI model training crawlers (ai-train): off
+
+## Public Read-Only & Discovery
+- OpenAPI (public routes only): `/api/v1/public/openapi.json`
+- Crawler policy: `/robots.txt`
+- `/health`
+- `/`
+- `/civicelections`
+- POST `/api/v1/civicelections/voter-guidance`
+- POST `/api/v1/civicelections/ballot-summary`
+- POST `/api/v1/civicelections/worker-training`
+- POST `/api/v1/civicelections/campaign-finance-summary`
+- POST `/api/v1/civicelections/accessibility-review`
+
+## Delegated Agent Access (Operator-Controlled, Default Off)
+- MCP JSON-RPC endpoint: `POST /api/v1/agent/mcp` (requires scoped `Authorization: Bearer tl_agent_...` token and operator opt-in; operator controls are API-only on unreleased `main`, dedicated UI/CLI pending).
+- Operator controls (human operator session only; API-only on unreleased `main`, dedicated UI/CLI pending): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
+
+## Human-Only Gates
+- Policy changes and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.
+- Persisted candidate filing and canvass checklist workpaper routes (`POST /api/v1/civicelections/candidate-filing`, `GET /api/v1/civicelections/candidate-filing/{filing_id}`, `POST /api/v1/civicelections/canvass-checklist`, `GET /api/v1/civicelections/canvass-checklist/{canvass_id}`): agent tokens are blocked on all four. None of the four workpaper routes check for a login.
+- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens.
+
+## Operator Control Surface Status
+- Agent Access policy, token, and audit controls are API-only on unreleased `main`; a dedicated Agent Access UI panel or CLI is pending.
+- Turning public agent access off also returns 403 `public_agents_disabled` on the shared public routes (`/`, `/civicelections`, and the public elections helper POST routes `/api/v1/civicelections/voter-guidance`, `/api/v1/civicelections/ballot-summary`, `/api/v1/civicelections/worker-training`, `/api/v1/civicelections/campaign-finance-summary`, `/api/v1/civicelections/accessibility-review`) for human visitors until it is turned back on; `/health` and `/robots.txt` remain available, and the persisted workpaper routes (`POST /api/v1/civicelections/candidate-filing` [persists a workpaper when `CIVICELECTIONS_WORKPAPER_DB_URL` is configured], `GET /api/v1/civicelections/candidate-filing/{filing_id}`, `POST /api/v1/civicelections/canvass-checklist` [persists a workpaper when `CIVICELECTIONS_WORKPAPER_DB_URL` is configured], `GET /api/v1/civicelections/canvass-checklist/{canvass_id}`) keep working.
+- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, `/api/v1/public/openapi.json`) and the public routes (`/`, `/civicelections`, and the public elections helper POST routes).
+
+## References
+- Repository: https://github.com/townlight/elections
+- Documentation: https://github.com/townlight/elections/blob/main/USER-MANUAL.md
+- Agent API guide: https://github.com/townlight/elections/blob/main/docs/AGENT-API.md

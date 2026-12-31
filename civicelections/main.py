@@ -5,9 +5,11 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from townlight_core import __version__ as CIVICCORE_VERSION
+from townlight_core.auth import staff_key_gate
 
 from civicelections import __version__
 from civicelections.accessibility import review_accessible_material
+from civicelections.agent_ready import mount_elections_agent_ready
 from civicelections.ballot import draft_ballot_summary
 from civicelections.candidate import build_candidate_filing_checklist
 from civicelections.canvass import build_canvass_checklist
@@ -22,6 +24,8 @@ from civicelections.public_ui import render_public_lookup_page
 from civicelections.training import answer_worker_training_question
 
 app = FastAPI(title='Townlight Elections', version=__version__, description='Election administration support foundation for Townlight.')
+
+_require_staff_key = staff_key_gate("CIVICELECTIONS_STAFF_API_KEY", "X-CivicElections-Staff-Key")
 
 _workpaper_repository: ElectionWorkpaperRepository | None = None
 _workpaper_db_url: str | None = None
@@ -166,3 +170,6 @@ def _stored_canvass_response(stored: StoredCanvassChecklist) -> dict[str, object
         "certification_required_outside_module": stored.certification_required_outside_module,
         "created_at": stored.created_at.isoformat(),
     }
+
+
+mount_elections_agent_ready(app)
