@@ -138,7 +138,8 @@ def favicon() -> Response:
     return Response(status_code=204)
 
 def _workpaper_database_url() -> str | None:
-    return os.environ.get("CIVICELECTIONS_WORKPAPER_DB_URL")
+    raw = os.environ.get("CIVICELECTIONS_WORKPAPER_DB_URL")
+    return raw.strip() or None if raw is not None else None
 
 def _require_workpaper_staff_key(http_request: Request) -> None:
     """Require the operator staff key on workpaper routes when a database is configured."""
